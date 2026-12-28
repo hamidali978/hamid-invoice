@@ -6,14 +6,17 @@ const PORT = process.env.PORT;
 const startServer = async () => {
   try {
     await sequelize.authenticate();
+
+    await sequelize.sync();
+
     console.log("PostgreSQL database connected");
+    console.log("Database tables synchronized");
 
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
   } catch (error) {
-    console.log("FULL DATABASE ERROR:");
-    console.dir(error, { depth: 5 });
+    console.error("Server error:", error);
   }
 };
 

@@ -170,6 +170,364 @@ const importInvoices = async (req, res) => {
   }
 };
 
+// CREATE INVOICE WITH ITEMS
+const createInvoice = async (req, res) => {
+  const transaction = await Invoice.sequelize.transaction();
+
+  try {
+    const {
+      invoiceNumber,
+      customerId,
+      invoiceDate,
+      taxAmount = 0,
+      items,
+    } = req.body;
+
+    if (
+      !invoiceNumber ||
+      !customerId ||
+      !Array.isArray(items) ||
+      items.length === 0
+    ) {
+      await transaction.rollback();
+
+      return res.status(400).json({
+        message: "Invoice number, customer ID and items are required",
+      });
+    }
+
+    const customer = await Customer.findByPk(customerId, {
+      transaction,
+    });
+
+    if (!customer) {
+      await transaction.rollback();
+
+      return res.status(404).json({
+        message: "Customer not found",
+      });
+    }
+
+    const existingInvoice = await Invoice.findOne({
+      where: { invoiceNumber },
+      transaction,
+    });
+
+    if (existingInvoice) {
+      await transaction.rollback();
+
+      return res.status(409).json({
+        message: "Duplicate invoice number",
+      });
+    }
+
+    let subtotal = 0;
+
+    for (const item of items) {
+      const quantity = Number(item.quantity);
+      const unitPrice = Number(item.unitPrice);
+
+      if (
+        !item.description?.trim() ||
+        !Number.isInteger(quantity) ||
+        quantity <= 0 ||
+        !Number.isFinite(unitPrice) ||
+        unitPrice < 0
+      ) {
+        throw new Error("Invalid invoice item details");
+      }
+
+      subtotal += quantity * unitPrice;
+    }
+
+    const tax = Number(taxAmount);
+
+    if (!Number.isFinite(tax) || tax < 0) {
+      throw new Error("Invalid tax amount");
+    }
+
+    const invoice = await Invoice.create(
+      {
+        invoiceNumber: invoiceNumber.trim(),
+        customerId,
+        invoiceDate: invoiceDate || new Date(),
+        subtotal,
+        taxAmount: tax,
+        totalAmount: subtotal + tax,
+      },
+      { transaction },
+    );
+
+    const invoiceItems = items.map((item) => ({
+      invoiceId: invoice.id,
+      description: item.description.trim(),
+      quantity: Number(item.quantity),
+      unitPrice: Number(item.unitPrice),
+      lineTotal: Number(item.quantity) * Number(item.unitPrice),
+    }));
+
+    await InvoiceItem.bulkCreate(invoiceItems, {
+      transaction,
+    });
+
+    await transaction.commit();
+
+    const createdInvoice = await Invoice.findByPk(invoice.id, {
+      include: [Customer, InvoiceItem],
+    });
+
+    return res.status(201).json({
+      message: "Invoice created successfully",
+      invoice: createdInvoice,
+    });
+  } catch (error) {
+    await transaction.rollback();
+
+    if (error.original?.code === "23505") {
+      return res.status(409).json({
+        message: "Duplicate invoice number",
+      });
+    }
+
+    console.error("Create invoice error:", error);
+
+    return res.status(400).json({
+      message: error.message || "Failed to create invoice",
+    });
+  }
+};
+const getAllInvoices = async (req, res) => {
+  try {
+    const invoices = await Invoice.findAll({
+      include: [
+        {
+          model: Customer,
+        },
+        {
+          model: InvoiceItem,
+        },
+      ],
+      order: [["createdAt", "DESC"]],
+    });
+
+    return res.status(200).json({
+      success: true,
+      count: invoices.length,
+      invoices,
+    });
+  } catch (error) {
+    console.error("Get all invoices error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch invoices",
+    });
+  }
+};
+
+const getInvoiceById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid invoice ID",
+      });
+    }
+
+    const invoice = await Invoice.findByPk(id, {
+      include: [
+        {
+          model: Customer,
+        },
+        {
+          model: InvoiceItem,
+        },
+      ],
+    });
+
+    if (!invoice) {
+      return res.status(404).json({
+        success: false,
+        message: "Invoice not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      invoice,
+    });
+  } catch (error) {
+    console.error("Get invoice by ID error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch invoice",
+    });
+  }
+};
+
+// UPDATE INVOICE AND ITS ITEMS
+const updateInvoice = async (req, res) => {
+  const transaction = await Invoice.sequelize.transaction();
+
+  try {
+    const { id } = req.params;
+    const { customerId, invoiceDate, taxAmount, items } = req.body;
+
+    const invoice = await Invoice.findByPk(id, {
+      transaction,
+    });
+
+    if (!invoice) {
+      await transaction.rollback();
+
+      return res.status(404).json({
+        message: "Invoice not found",
+      });
+    }
+
+    if (customerId !== undefined) {
+      const customer = await Customer.findByPk(customerId, {
+        transaction,
+      });
+
+      if (!customer) {
+        throw new Error("Customer not found");
+      }
+
+      invoice.customerId = customerId;
+    }
+
+    if (invoiceDate !== undefined) {
+      invoice.invoiceDate = invoiceDate;
+    }
+
+    if (items !== undefined) {
+      if (!Array.isArray(items) || items.length === 0) {
+        throw new Error("At least one invoice item is required");
+      }
+
+      let subtotal = 0;
+
+      for (const item of items) {
+        const quantity = Number(item.quantity);
+        const unitPrice = Number(item.unitPrice);
+
+        if (
+          !item.description?.trim() ||
+          !Number.isInteger(quantity) ||
+          quantity <= 0 ||
+          !Number.isFinite(unitPrice) ||
+          unitPrice < 0
+        ) {
+          throw new Error("Invalid invoice item details");
+        }
+
+        subtotal += quantity * unitPrice;
+      }
+
+      invoice.subtotal = subtotal;
+
+      await InvoiceItem.destroy({
+        where: { invoiceId: id },
+        transaction,
+      });
+
+      await InvoiceItem.bulkCreate(
+        items.map((item) => ({
+          invoiceId: id,
+          description: item.description.trim(),
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice),
+          lineTotal: Number(item.quantity) * Number(item.unitPrice),
+        })),
+        { transaction },
+      );
+    }
+
+    if (taxAmount !== undefined) {
+      const tax = Number(taxAmount);
+
+      if (!Number.isFinite(tax) || tax < 0) {
+        throw new Error("Invalid tax amount");
+      }
+
+      invoice.taxAmount = tax;
+    }
+
+    invoice.totalAmount = Number(invoice.subtotal) + Number(invoice.taxAmount);
+
+    await invoice.save({ transaction });
+
+    await transaction.commit();
+
+    const updatedInvoice = await Invoice.findByPk(id, {
+      include: [Customer, InvoiceItem],
+    });
+
+    return res.status(200).json({
+      message: "Invoice updated successfully",
+      invoice: updatedInvoice,
+    });
+  } catch (error) {
+    await transaction.rollback();
+
+    console.error("Update invoice error:", error);
+
+    return res.status(400).json({
+      message: error.message || "Failed to update invoice",
+    });
+  }
+};
+
+// DELETE INVOICE AND ITS ITEMS
+const deleteInvoice = async (req, res) => {
+  const transaction = await Invoice.sequelize.transaction();
+
+  try {
+    const { id } = req.params;
+
+    const invoice = await Invoice.findByPk(id, {
+      transaction,
+    });
+
+    if (!invoice) {
+      await transaction.rollback();
+
+      return res.status(404).json({
+        message: "Invoice not found",
+      });
+    }
+
+    await InvoiceItem.destroy({
+      where: { invoiceId: id },
+      transaction,
+    });
+
+    await invoice.destroy({ transaction });
+
+    await transaction.commit();
+
+    return res.status(200).json({
+      message: "Invoice and its items deleted successfully",
+    });
+  } catch (error) {
+    await transaction.rollback();
+
+    console.error("Delete invoice error:", error);
+
+    return res.status(500).json({
+      message: "Failed to delete invoice",
+    });
+  }
+};
 module.exports = {
   importInvoices,
+  createInvoice,
+  getAllInvoices,
+  getInvoiceById,
+  updateInvoice,
+  deleteInvoice,
 };
