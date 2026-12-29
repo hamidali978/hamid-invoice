@@ -19,7 +19,9 @@ import {
   Rows3,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/invoices/import";
+// const API_URL = "http://localhost:5000/api/invoices/import";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/invoices/import`;
+
 const NAV = [
   ["Invoices", FileText, "/invoices"],
   ["Clients", Users, "/customers"],
