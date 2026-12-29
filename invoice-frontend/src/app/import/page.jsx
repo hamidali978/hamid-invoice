@@ -21,7 +21,7 @@ import {
 
 const API_URL = "http://localhost:5000/api/invoices/import";
 const NAV = [
-  // ["Invoices", FileText, "/invoices"],
+  ["Invoices", FileText, "/invoices"],
   ["Clients", Users, "/customers"],
   // ["Products", Package, "/products"],
   // ["Payments", CreditCard, "/payments"],
