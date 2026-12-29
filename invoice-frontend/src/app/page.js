@@ -42,7 +42,7 @@ const newForm = () => ({
 });
 
 const NAV = [
-  ["Import", Home, "/dashboard"],
+ 
   ["Invoices", FileText, "/invoices"],
   ["Clients", Users, "/customers"],
   ["Products", Package, "/products"],
