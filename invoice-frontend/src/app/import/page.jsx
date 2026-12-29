@@ -21,13 +21,13 @@ import {
 
 const API_URL = "http://localhost:5000/api/invoices/import";
 const NAV = [
-  ["Invoices", FileText, "/invoices"],
+  // ["Invoices", FileText, "/invoices"],
   ["Clients", Users, "/customers"],
-  ["Products", Package, "/products"],
-  ["Payments", CreditCard, "/payments"],
-  ["Reports", BarChart3, "/reports"],
+  // ["Products", Package, "/products"],
+  // ["Payments", CreditCard, "/payments"],
+  // ["Reports", BarChart3, "/reports"],
   ["Import", Home, "/import"],
-  ["Settings", Settings, "/settings"],
+  // ["Settings", Settings, "/settings"],
 ];
 const panel =
   "rounded-2xl border border-violet-100 bg-white p-6 shadow-sm md:p-8";

@@ -8,12 +8,6 @@ import {
   Loader2,
   FileText,
   Search,
-  Home,
-  Users,
-  Package,
-  CreditCard,
-  BarChart3,
-  Settings,
   Bell,
   ChevronDown,
   ChevronLeft,
@@ -28,6 +22,7 @@ import {
   Calendar,
   Filter,
 } from "lucide-react";
+import Sidebar from "./components/Sidebar";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api`;
 const PAGE_SIZE = 5;
@@ -40,16 +35,6 @@ const newForm = () => ({
   taxAmount: 0,
   items: [{ ...emptyItem }],
 });
-
-const NAV = [
- 
-  ["Invoices", FileText, "/invoices"],
-  ["Clients", Users, "/customers"],
-  ["Products", Package, "/products"],
-  ["Payments", CreditCard, "/payments"],
-  ["Reports", BarChart3, "/reports"],
-  ["Settings", Settings, "/settings"],
-];
 
 const STATUS = {
   Paid: {
@@ -107,7 +92,7 @@ const enrich = (inv) => {
 };
 
 const input =
-  "w-full rounded-lg border border-violet-100 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500";
+  "w-full min-w-0 rounded-lg border border-violet-100 bg-white px-3 py-2.5 text-base outline-none focus:border-violet-500 sm:text-sm";
 const box =
   "flex items-center gap-2 rounded-xl border border-violet-100 bg-white px-4";
 
@@ -269,58 +254,34 @@ export default function Page() {
     .filter((p) => p === 1 || p === pages || Math.abs(p - current) <= 1);
 
   return (
-    <div className="flex min-h-screen bg-violet-50/50 text-slate-900">
-      {/* SIDEBAR */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-gradient-to-b from-violet-800 via-violet-950 to-purple-700 p-4 text-white lg:flex">
-        <div className="mb-8 flex items-center gap-3 px-2">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-300 to-violet-500 text-2xl font-black">
-            M
-          </span>
-          <div>
-            <p className="text-xl font-bold">MifyBooks</p>
-            <p className="text-xs text-violet-200">Business Management</p>
-          </div>
-        </div>
-        <nav className="space-y-1">
-          {NAV.map(([label, Icon, href]) => (
-            <a
-              key={label}
-              href={href}
-              className={`flex items-center gap-4 rounded-xl px-5 py-3.5 text-sm font-medium ${label === "Invoices" ? "bg-violet-600 shadow-lg" : "hover:bg-white/10"}`}
-            >
-              <Icon size={21} /> {label}
-            </a>
-          ))}
-        </nav>
-        <div className="mt-auto rounded-2xl bg-white/10 p-6 text-center">
-          <FileText size={56} className="mx-auto mb-3" />
-          <p className="font-semibold">Create & manage invoices easily</p>
-        </div>
-      </aside>
+    <div className="flex min-h-screen flex-col bg-[#fbfaff] text-slate-900 lg:flex-row">
+      <Sidebar />
 
       <main className="min-w-0 flex-1 p-4 md:p-8">
         {/* HEADER */}
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span className="rounded-2xl bg-violet-100 p-4 text-violet-700">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <span className="rounded-2xl bg-violet-100 p-3 text-violet-700 sm:p-4">
               <FileText size={30} />
             </span>
             <div>
-              <h1 className="text-4xl font-bold text-indigo-950">Invoices</h1>
+              <h1 className="text-2xl font-bold text-indigo-950 sm:text-4xl">
+                Invoices
+              </h1>
               <p className="text-slate-500">
                 Create, manage and track all your invoices in one place.
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <label className={`${box} shadow-sm`}>
-              <Search size={18} />
+          <div className="flex w-full items-center gap-2 sm:gap-4 md:w-auto">
+            <label className={`${box} min-w-0 flex-1 shadow-sm`}>
+              <Search size={18} className="shrink-0" />
               <input
                 ref={searchRef}
                 value={filters.search}
                 onChange={(e) => setFilter("search", e.target.value)}
                 placeholder="Search invoices (Ctrl + K)"
-                className="w-60 py-3 text-sm outline-none"
+                className="w-full min-w-0 py-3 text-base outline-none sm:text-sm md:w-60"
               />
             </label>
             <span className="rounded-xl bg-white p-3 shadow-sm">
@@ -329,7 +290,7 @@ export default function Page() {
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-700 font-bold text-white">
               MH
             </span>
-            <ChevronDown size={18} />
+            <ChevronDown size={18} className="hidden sm:block" />
           </div>
         </header>
 
@@ -345,9 +306,9 @@ export default function Page() {
         )}
 
         {/* SUMMARY CARDS */}
-        <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 to-violet-900 p-6 text-white shadow-lg">
-            <span className="rounded-2xl bg-white/20 p-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+          <div className="relative flex min-w-0 flex-col items-start gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 to-violet-900 p-4 text-white shadow-lg sm:flex-row sm:items-center sm:gap-4 sm:p-6">
+            <span className="rounded-2xl bg-white/20 p-3 sm:p-4">
               <FileText size={30} />
             </span>
             <div>
@@ -356,7 +317,7 @@ export default function Page() {
             </div>
             <svg
               viewBox="0 0 140 60"
-              className="absolute bottom-2 right-3 w-36 opacity-70"
+              className="absolute bottom-2 right-3 hidden w-36 opacity-70 sm:block"
               aria-hidden="true"
             >
               <path
@@ -370,15 +331,17 @@ export default function Page() {
           {Object.entries(STATUS).map(([name, { Icon, text, pill, card }]) => (
             <div
               key={name}
-              className={`flex items-center gap-4 rounded-2xl border border-violet-100 bg-gradient-to-br from-white ${card} p-6 shadow-sm`}
+              className={`flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-violet-100 bg-gradient-to-br from-white ${card} p-4 shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-6`}
             >
-              <span className={`rounded-2xl p-4 ${pill} ${text}`}>
+              <span className={`rounded-2xl p-3 sm:p-4 ${pill} ${text}`}>
                 <Icon size={30} />
               </span>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm text-indigo-950">{name} Invoices</p>
                 <p className="text-3xl font-bold">{of(name).length}</p>
-                <p className={`font-semibold ${text}`}>
+                <p
+                  className={`break-words text-sm font-semibold sm:text-base ${text}`}
+                >
                   AED {sum(of(name)).toLocaleString("en-US")}
                 </p>
               </div>
@@ -388,7 +351,7 @@ export default function Page() {
 
         {/* TABS + ADD */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-violet-100 pb-3">
-          <div className="flex flex-wrap gap-3">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-3">
             {["All", ...Object.keys(STATUS)].map((s) => {
               const Icon = STATUS[s]?.Icon;
               const active = filters.status === s;
@@ -396,7 +359,7 @@ export default function Page() {
                 <button
                   key={s}
                   onClick={() => setFilter("status", s)}
-                  className={`flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold ${active ? "bg-violet-700 text-white shadow-lg" : "hover:bg-violet-100"}`}
+                  className={`flex items-center justify-center gap-2 rounded-xl px-2 py-3 text-sm font-semibold sm:px-6 ${active ? "bg-violet-700 text-white shadow-lg" : "hover:bg-violet-100"}`}
                 >
                   {Icon && (
                     <Icon size={19} className={active ? "" : STATUS[s].text} />
@@ -410,7 +373,7 @@ export default function Page() {
           </div>
           <button
             onClick={openModal}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-800 px-7 py-4 font-semibold text-white shadow-lg shadow-violet-300"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-800 px-7 py-4 font-semibold text-white shadow-lg shadow-violet-300 sm:w-auto"
           >
             <Plus size={20} /> Add Invoice
           </button>
@@ -418,23 +381,23 @@ export default function Page() {
 
         {/* FILTERS */}
         <div className="mb-5 flex flex-wrap gap-4">
-          <label className={`${box} min-w-64 flex-1`}>
-            <Search size={19} />
+          <label className={`${box} w-full sm:w-auto sm:min-w-64 sm:flex-1`}>
+            <Search size={19} className="shrink-0" />
             <input
               value={filters.search}
               onChange={(e) => setFilter("search", e.target.value)}
               placeholder="Search by invoice no., client or amount..."
-              className="w-full py-3 text-sm outline-none"
+              className="w-full min-w-0 py-3 text-base outline-none sm:text-sm"
             />
           </label>
-          <div className={box}>
-            <Calendar size={19} />
+          <div className={`${box} w-full sm:w-auto`}>
+            <Calendar size={19} className="shrink-0" />
             <input
               type="date"
               aria-label="Start date"
               value={filters.from}
               onChange={(e) => setFilter("from", e.target.value)}
-              className="py-3 text-sm outline-none"
+              className="w-full min-w-0 py-3 text-sm outline-none sm:w-auto"
             />
             <span>–</span>
             <input
@@ -442,15 +405,15 @@ export default function Page() {
               aria-label="End date"
               value={filters.to}
               onChange={(e) => setFilter("to", e.target.value)}
-              className="py-3 text-sm outline-none"
+              className="w-full min-w-0 py-3 text-sm outline-none sm:w-auto"
             />
           </div>
-          <label className={box}>
+          <label className={`${box} w-full sm:w-auto`}>
             <Filter size={19} />
             <select
               value={filters.status}
               onChange={(e) => setFilter("status", e.target.value)}
-              className="bg-white py-3 pr-6 text-sm outline-none"
+              className="w-full bg-white py-3 pr-6 text-base outline-none sm:w-auto sm:text-sm"
             >
               <option value="All">All Status</option>
               {Object.keys(STATUS).map((s) => (
@@ -462,10 +425,10 @@ export default function Page() {
 
         {/* TABLE */}
         <div className="overflow-x-auto rounded-2xl border border-violet-100 bg-white shadow-sm">
-          <table className="w-full min-w-[850px] text-left text-sm">
-            <thead className="bg-violet-100/70 text-indigo-950">
+          <table className="w-full text-left text-sm max-md:block xl:min-w-[850px]">
+            <thead className="bg-violet-100/70 text-indigo-950 max-md:hidden">
               <tr>
-                <th className="p-4">
+                <th className="p-2 xl:p-4">
                   <input
                     type="checkbox"
                     aria-label="Select all"
@@ -485,16 +448,19 @@ export default function Page() {
                   "Status",
                   "Actions",
                 ].map((h) => (
-                  <th key={h} className="p-4">
+                  <th key={h} className="p-2 xl:p-4">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-md:block">
               {loading || !rows.length ? (
-                <tr>
-                  <td colSpan="8" className="p-10 text-center text-slate-500">
+                <tr className="max-md:block">
+                  <td
+                    colSpan="8"
+                    className="p-10 text-center text-slate-500 max-md:block"
+                  >
                     {loading ? (
                       <Loader2 className="mx-auto animate-spin text-violet-700" />
                     ) : (
@@ -507,8 +473,8 @@ export default function Page() {
                   const { Icon, text, pill } = STATUS[inv.status];
                   return (
                     <Fragment key={inv.id}>
-                      <tr className="border-t border-violet-50 hover:bg-violet-50/50">
-                        <td className="p-4">
+                      <tr className="border-t border-violet-50 hover:bg-violet-50/50 max-md:grid max-md:grid-cols-2 max-md:items-center max-md:py-2">
+                        <td className="max-md:p-3 md:p-2 xl:p-4">
                           <input
                             type="checkbox"
                             aria-label={`Select ${inv.invoiceNumber}`}
@@ -523,23 +489,36 @@ export default function Page() {
                             }
                           />
                         </td>
-                        <td className="p-4 font-bold text-violet-700">
+                        <td className="font-bold text-violet-700 max-md:text-right max-md:p-3 md:p-2 xl:p-4">
                           {inv.invoiceNumber}
                         </td>
-                        <td className="p-4">
+                        <td className="max-md:col-span-2 max-md:p-3 md:p-2 xl:p-4">
                           <span className="flex items-center gap-3">
-                            <span className="rounded-lg bg-violet-100 p-2 text-violet-700">
+                            <span className="rounded-lg bg-violet-100 p-2 text-violet-700 md:max-xl:hidden">
                               <Building2 size={17} />
                             </span>
                             {inv.Customer?.name || "Unknown"}
                           </span>
                         </td>
-                        <td className="p-4">{showDate(inv.date)}</td>
-                        <td className="p-4">{showDate(inv.due)}</td>
-                        <td className="p-4 font-bold">
+                        <td
+                          data-label="Date"
+                          className="max-md:p-3 md:p-2 xl:p-4 max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-slate-500 max-md:before:content-[attr(data-label)]"
+                        >
+                          {showDate(inv.date)}
+                        </td>
+                        <td
+                          data-label="Due Date"
+                          className="max-md:p-3 md:p-2 xl:p-4 max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-slate-500 max-md:before:content-[attr(data-label)]"
+                        >
+                          {showDate(inv.due)}
+                        </td>
+                        <td
+                          data-label="Amount (AED)"
+                          className="font-bold max-md:p-3 md:p-2 xl:p-4 max-md:before:block max-md:before:text-xs max-md:before:font-normal max-md:before:text-slate-500 max-md:before:content-[attr(data-label)]"
+                        >
                           {money(inv.totalAmount)}
                         </td>
-                        <td className="p-4">
+                        <td className="max-md:text-right max-md:p-3 md:p-2 xl:p-4">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold ${pill} ${text}`}
                           >
@@ -547,8 +526,8 @@ export default function Page() {
                             {inv.status}
                           </span>
                         </td>
-                        <td className="p-4">
-                          <span className="flex gap-5 text-violet-700">
+                        <td className="max-md:col-span-2 max-md:p-3 md:p-2 xl:p-4">
+                          <span className="flex gap-5 text-violet-700 max-md:justify-end md:gap-2 xl:gap-5">
                             <button
                               title="View details"
                               onClick={() =>
@@ -575,8 +554,11 @@ export default function Page() {
                         </td>
                       </tr>
                       {openId === inv.id && (
-                        <tr className="bg-violet-50">
-                          <td colSpan="8" className="px-16 py-3 text-slate-600">
+                        <tr className="bg-violet-50 max-md:block">
+                          <td
+                            colSpan="8"
+                            className="px-4 py-3 text-slate-600 max-md:block md:px-16"
+                          >
                             {inv.InvoiceItems?.map((it, n) => (
                               <p key={n}>
                                 {it.description}: {it.quantity} ×{" "}
@@ -639,14 +621,14 @@ export default function Page() {
       {/* ADD INVOICE MODAL */}
       {showModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/60 p-2 sm:p-4"
           onMouseDown={(e) =>
             e.target === e.currentTarget && !saving && closeModal()
           }
         >
           <form
             onSubmit={handleSubmit}
-            className="max-h-[90vh] w-full max-w-3xl space-y-5 overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
+            className="max-h-[90dvh] w-full max-w-3xl space-y-5 overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-indigo-950">
@@ -714,7 +696,7 @@ export default function Page() {
             </div>
 
             <div className="space-y-2">
-              <div className="grid grid-cols-[1fr_5rem_7rem_6rem_2rem] gap-2 text-xs font-semibold text-slate-500">
+              <div className="hidden grid-cols-[1fr_5rem_7rem_6rem_2rem] gap-2 text-xs font-semibold text-slate-500 sm:grid">
                 <span>Description</span>
                 <span>Quantity</span>
                 <span>Unit Price</span>
@@ -723,7 +705,7 @@ export default function Page() {
               {form.items.map((it, i) => (
                 <div
                   key={i}
-                  className="grid grid-cols-[1fr_5rem_7rem_6rem_2rem] items-center gap-2 text-sm"
+                  className="grid grid-cols-2 items-center gap-2 text-sm max-sm:border-b max-sm:border-violet-100 max-sm:pb-3 sm:grid-cols-[1fr_5rem_7rem_6rem_2rem]"
                 >
                   <input
                     aria-label="Description"
@@ -731,29 +713,44 @@ export default function Page() {
                     onChange={(e) => setItem(i, "description", e.target.value)}
                     placeholder="Product or service"
                     required
-                    className={input}
+                    className={`${input} max-sm:col-span-2`}
                   />
-                  <input
-                    aria-label="Quantity"
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={it.quantity}
-                    onChange={(e) => setItem(i, "quantity", e.target.value)}
-                    required
-                    className={input}
-                  />
-                  <input
-                    aria-label="Unit price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={it.unitPrice}
-                    onChange={(e) => setItem(i, "unitPrice", e.target.value)}
-                    required
-                    className={input}
-                  />
-                  <span>{money(it.quantity * it.unitPrice)}</span>
+                  <label className="min-w-0">
+                    <span className="text-xs text-slate-500 sm:hidden">
+                      Quantity
+                    </span>
+                    <input
+                      aria-label="Quantity"
+                      placeholder="Qty"
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={it.quantity}
+                      onChange={(e) => setItem(i, "quantity", e.target.value)}
+                      required
+                      className={input}
+                    />
+                  </label>
+                  <label className="min-w-0">
+                    <span className="text-xs text-slate-500 sm:hidden">
+                      Unit Price
+                    </span>
+                    <input
+                      aria-label="Unit price"
+                      placeholder="Price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={it.unitPrice}
+                      onChange={(e) => setItem(i, "unitPrice", e.target.value)}
+                      required
+                      className={input}
+                    />
+                  </label>
+                  <span>
+                    <span className="text-slate-500 sm:hidden">Total: </span>
+                    {money(it.quantity * it.unitPrice)}
+                  </span>
                   <button
                     type="button"
                     title="Remove item"
@@ -764,7 +761,7 @@ export default function Page() {
                         items: f.items.filter((_, n) => n !== i),
                       }))
                     }
-                    className="text-red-500 disabled:opacity-30"
+                    className="justify-self-end p-1 text-red-500 disabled:opacity-30"
                   >
                     <Trash2 size={17} />
                   </button>
@@ -784,7 +781,7 @@ export default function Page() {
               </button>
             </div>
 
-            <div className="ml-auto w-72 space-y-2 text-sm">
+            <div className="ml-auto w-full space-y-2 text-sm sm:w-72">
               <p className="flex justify-between">
                 <span>Subtotal</span>
                 <b>{money(subtotal)}</b>
@@ -830,6 +827,7 @@ export default function Page() {
     </div>
   );
 }
+
 // "use client";
 
 // import { useEffect, useState } from "react";
